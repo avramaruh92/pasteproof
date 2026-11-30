@@ -1,0 +1,56 @@
+{
+  "name": "pasteproof",
+  "version": "0.1.0",
+  "description": "Scrub IPs, hostnames and home paths before you paste. Catch smart quotes and hidden traps before you run.",
+  "license": "MIT",
+  "author": "Avram Aruh",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/avramaruh92/pasteproof.git"
+  },
+  "homepage": "https://github.com/avramaruh92/pasteproof#readme",
+  "bugs": {
+    "url": "https://github.com/avramaruh92/pasteproof/issues"
+  },
+  "type": "module",
+  "bin": {
+    "pasteproof": "dist/cli.js"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --test test/*.test.ts",
+    "prepublishOnly": "npm run build && npm test"
+  },
+  "keywords": [
+    "privacy",
+    "redact",
+    "scrub",
+    "sanitize",
+    "logs",
+    "homelab",
+    "selfhosted",
+    "clipboard",
+    "shell",
+    "lint",
+    "cli"
+  ],
+  "devDependencies": {
+    "@types/node": "22.20.5",
+    "typescript": "7.0.2"
+  }
+}
