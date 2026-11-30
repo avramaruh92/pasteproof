@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>pasteproof</title>
+<meta name="description" content="Scrub IPs, hostnames and home paths before you paste. Catch smart quotes and hidden traps before you run. Runs in your browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23166534'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11.5' stroke='white' stroke-width='3.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header>
+  <h1>pasteproof</h1>
+  <p class="pitch">Paste safely, both ways.</p>
+  <p class="local"><span class="dot" aria-hidden="true"></span>Runs in your browser. Nothing you paste leaves this page.</p>
+</header>
+
+<main>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tab-scrub" aria-selected="true" aria-controls="panel">Scrub<span>text going out</span></button>
+    <button role="tab" id="tab-check" aria-selected="false" aria-controls="panel">Check<span>commands coming in</span></button>
+  </div>
+
+  <section id="panel" role="tabpanel">
+    <p class="hint" id="hint"></p>
+
+    <div class="options" id="scrub-options">
+      <label>Always replace <input id="deny" type="text" placeholder="your name, your domain" autocomplete="off" spellcheck="false"></label>
+      <label>Never replace <input id="keep" type="text" placeholder="values to leave as they are" autocomplete="off" spellcheck="false"></label>
+    </div>
+    <div class="options" id="check-options" hidden>
+      <label class="inline"><input id="fix" type="checkbox" checked> Fix quotes, dashes, spaces and invisible characters</label>
+    </div>
+
+    <div class="panes">
+      <div class="pane">
+        <div class="pane-head">
+          <h2>Paste here</h2>
+          <div class="actions">
+            <button id="example" type="button" class="ghost">Example</button>
+            <button id="clear" type="button" class="ghost">Clear</button>
+          </div>
+        </div>
+        <textarea id="input" spellcheck="false" autocomplete="off" aria-label="Input"></textarea>
+      </div>
+      <div class="pane">
+        <div class="pane-head">
+          <h2 id="output-title">Safe to paste</h2>
+          <div class="actions">
+            <button id="copy" type="button">Copy</button>
+          </div>
+        </div>
+        <pre id="output" tabindex="0" aria-label="Output" aria-live="polite"></pre>
+      </div>
+    </div>
+
+    <div class="report">
+      <p id="summary" class="summary"></p>
+      <ol id="findings" class="findings"></ol>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Also a CLI: <code>pbpaste | npx pasteproof scrub | pbcopy</code></p>
+  <p><a href="https://github.com/avramaruh92/pasteproof">Source on GitHub</a> &middot; MIT</p>
+</footer>
+</body>
+</html>

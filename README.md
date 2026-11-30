@@ -7,6 +7,8 @@
 
 Runs locally. No network, no telemetry, no dependencies.
 
+**[Try it in your browser](https://avramaruh92.github.io/pasteproof/)**: the same engine, and nothing you paste leaves the page. <!-- pasteproof-ignore -->
+
 ## Quick start
 
 ```bash

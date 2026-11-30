@@ -93,6 +93,7 @@ const KEEP_HOSTS = new Set([
   "letsencrypt.org", "acme-v02.api.letsencrypt.org", "nodejs.org", "deno.land",
   "brew.sh", "formulae.brew.sh", "wikipedia.org", "en.wikipedia.org",
   "img.shields.io", "shields.io", "npmjs.org",
+  "www.w3.org", "w3.org", "schemas.xmlsoap.org", "json-schema.org", "schema.org",
 ]);
 const KEEP_HOST_SUFFIXES = [".example", ".example.com", ".example.net", ".example.org", ".invalid", ".localhost", ".test"];
 

@@ -66,6 +66,11 @@ test("FQDNs: leaves file names and well-known public hosts", () => {
   assert.equal(out(text), text);
 });
 
+test("FQDNs: leaves XML and SVG namespaces", () => {
+  const text = '<svg xmlns="http://www.w3.org/2000/svg">';
+  assert.equal(out(text), text);
+});
+
 test("FQDNs: leaves Java-style package paths", () => {
   const text = "at com.acme.app.Main.run(Main.java:10)";
   assert.equal(out(text), text);

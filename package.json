@@ -34,7 +34,8 @@
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "node --test test/*.test.ts",
-    "prepublishOnly": "npm run build && npm test"
+    "prepublishOnly": "npm run build && npm test",
+    "build:site": "npm run build && rm -rf _site && mkdir -p _site/lib && cp site/* _site/ && cp dist/index.js dist/scrub.js dist/check.js dist/text.js _site/lib/"
   },
   "keywords": [
     "privacy",
