@@ -71,19 +71,20 @@ git ls-files -z | xargs -0 npx pasteproof scrub --check
 
 ```yaml
 - uses: actions/checkout@v5
-- uses: avramaruh92/pasteproof@v0.1.0
+- uses: avramaruh92/pasteproof@v0.1.1
   with:
     deny: ${{ secrets.PASTEPROOF_DENY }}   # optional: your names and domains, kept private
     paths: "."                             # optional: git pathspecs to scan
 ```
 
-**pre-commit.** Add to `.pre-commit-config.yaml`:
+**pre-commit.** In `.pre-commit-config.yaml`:
 
 ```yaml
-- repo: https://github.com/avramaruh92/pasteproof
-  rev: v0.1.0
-  hooks:
-    - id: pasteproof
+repos:
+  - repo: https://github.com/avramaruh92/pasteproof
+    rev: v0.1.1
+    hooks:
+      - id: pasteproof
 ```
 
 Your local deny list (`~/.config/pasteproof/deny.txt`) applies in the hook too, so private names never have to be in the repo.

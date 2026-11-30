@@ -19,9 +19,6 @@ inputs:
 runs:
   using: composite
   steps:
-    - name: Install pasteproof
-      shell: bash
-      run: npm ci --prefix "$GITHUB_ACTION_PATH" --no-audit --no-fund --loglevel=error
     - name: Scan tracked files
       shell: bash
       env:
