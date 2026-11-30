@@ -73,7 +73,7 @@ git ls-files -z | xargs -0 npx pasteproof scrub --check
 
 ```yaml
 - uses: actions/checkout@v5
-- uses: avramaruh92/pasteproof@v0.1.1
+- uses: avramaruh92/pasteproof@v1.0.0
   with:
     deny: ${{ secrets.PASTEPROOF_DENY }}   # optional: your names and domains, kept private
     paths: "."                             # optional: git pathspecs to scan
@@ -84,7 +84,7 @@ git ls-files -z | xargs -0 npx pasteproof scrub --check
 ```yaml
 repos:
   - repo: https://github.com/avramaruh92/pasteproof
-    rev: v0.1.1
+    rev: v1.0.0
     hooks:
       - id: pasteproof
 ```
@@ -134,6 +134,10 @@ check("echo \u201Chi\u201D").map((f) => f.rule); // ["smart-quote", "smart-quote
 <!-- pasteproof-ignore-end -->
 
 The engine has no Node dependencies, so it runs in the browser too.
+
+## Versions
+
+Patch releases cut false positives, minor releases detect more, and only a major release changes flags, exit codes or placeholder names. Pin a version in CI and update on your own schedule.
 
 ## Licence
 
