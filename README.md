@@ -5,6 +5,8 @@
 [![ci](https://github.com/avramaruh92/pasteproof/actions/workflows/ci.yml/badge.svg)](https://github.com/avramaruh92/pasteproof/actions/workflows/ci.yml)
 [![MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
+![pasteproof scrubbing a log, then checking and fixing a pasted command](assets/demo.gif)
+
 Runs locally. No network, no telemetry, no dependencies.
 
 **[Try it in your browser](https://avramaruh92.github.io/pasteproof/)**: the same engine, and nothing you paste leaves the page. <!-- pasteproof-ignore -->
