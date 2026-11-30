@@ -21,6 +21,7 @@ scrub options
   --deny-file <path>  One word per line (default: ~/.config/pasteproof/deny.txt)
   --keep <a,b>        Values to leave as they are; repeatable
   --map               Print placeholder = original to stderr (stays local)
+  Env PASTEPROOF_DENY and PASTEPROOF_KEEP add comma-separated words too
 
 check options
   --fix               Repair quotes, dashes, odd spaces and invisible characters;
@@ -29,6 +30,7 @@ check options
   --rules             List the rules
 
 Common
+  --format <f>        text (default) or github (annotations in Actions)
   -q, --quiet         No summary line
   -h, --help          Show this help
   -v, --version       Show the version
@@ -96,6 +98,26 @@ function plural(n: number, word: string): string {
   return `${n} ${word}${n === 1 ? "" : "s"}`;
 }
 
+type Format = "text" | "github";
+
+function parseFormat(value: string | undefined): Format | null {
+  if (value === undefined || value === "text") return "text";
+  if (value === "github") return "github";
+  return null;
+}
+
+function badFormat(): number {
+  process.stderr.write("pasteproof: --format is text or github\n");
+  return 2;
+}
+
+// GitHub Actions workflow command: shows the finding on the PR diff.
+function annotation(level: string, file: string, line: number, col: number, title: string, message: string): string {
+  const prop = (v: string) => v.replace(/%/g, "%25").replace(/\r/g, "%0D").replace(/\n/g, "%0A").replace(/:/g, "%3A").replace(/,/g, "%2C");
+  const data = message.replace(/%/g, "%25").replace(/\r/g, "%0D").replace(/\n/g, "%0A");
+  return `::${level} file=${prop(file)},line=${line},col=${col},title=${prop(title)}::${data}\n`;
+}
+
 async function runScrub(args: string[]): Promise<number> {
   const { values, positionals } = parseArgs({
     args,
@@ -106,14 +128,18 @@ async function runScrub(args: string[]): Promise<number> {
       "deny-file": { type: "string" },
       keep: { type: "string", multiple: true },
       map: { type: "boolean" },
+      format: { type: "string" },
       quiet: { type: "boolean", short: "q" },
     },
   });
 
-  const deny = list(values.deny);
+  const format = parseFormat(values.format);
+  if (!format) return badFormat();
+  // Env vars let CI pass a deny list from a secret.
+  const deny = [...list(values.deny), ...list([process.env.PASTEPROOF_DENY ?? ""])];
   const denyFile = values["deny-file"] ?? (existsSync(configFile("deny.txt")) ? configFile("deny.txt") : undefined);
   if (denyFile) deny.push(...readWordFile(denyFile));
-  const keep = list(values.keep);
+  const keep = [...list(values.keep), ...list([process.env.PASTEPROOF_KEEP ?? ""])];
   if (existsSync(configFile("keep.txt"))) keep.push(...readWordFile(configFile("keep.txt")));
 
   const inputs = await readInputs(positionals);
@@ -132,7 +158,12 @@ async function runScrub(args: string[]): Promise<number> {
       if (result.findings.length > 0) filesWithFindings++;
       // Never print the matched value: CI logs are public too.
       for (const f of result.findings) {
-        process.stdout.write(`${input.name}:${f.line}:${f.column} ${f.kind} (would be ${f.placeholder})\n`);
+        const message = `${f.kind} (would be ${f.placeholder})`;
+        process.stdout.write(
+          format === "github"
+            ? annotation("error", input.name, f.line, f.column, "pasteproof scrub", message)
+            : `${input.name}:${f.line}:${f.column} ${message}\n`,
+        );
       }
     } else {
       process.stdout.write(result.text);
@@ -163,6 +194,7 @@ async function runCheck(args: string[]): Promise<number> {
     options: {
       fix: { type: "boolean" },
       "max-line": { type: "string" },
+      format: { type: "string" },
       rules: { type: "boolean" },
       quiet: { type: "boolean", short: "q" },
     },
@@ -173,6 +205,8 @@ async function runCheck(args: string[]): Promise<number> {
     return 0;
   }
 
+  const format = parseFormat(values.format);
+  if (!format) return badFormat();
   const maxLineLength = values["max-line"] ? Number(values["max-line"]) : undefined;
   if (maxLineLength !== undefined && !(maxLineLength > 0)) {
     process.stderr.write("pasteproof: --max-line needs a positive number\n");
@@ -199,7 +233,11 @@ async function runCheck(args: string[]): Promise<number> {
     }
     for (const f of check(text, { maxLineLength })) {
       remaining++;
-      report.write(`${input.name}:${f.line}:${f.column} ${f.severity} ${f.rule}: ${f.message}\n`);
+      report.write(
+        format === "github"
+          ? annotation(f.severity, input.name, f.line, f.column, `pasteproof ${f.rule}`, f.message)
+          : `${input.name}:${f.line}:${f.column} ${f.severity} ${f.rule}: ${f.message}\n`,
+      );
     }
   }
 

@@ -91,6 +91,23 @@ test("check --fix reports what it cannot fix on stderr", () => {
   assert.match(r.err, /pipe-to-shell/);
 });
 
+test("--format github writes annotations without the value", () => {
+  const r = run(["scrub", "--check", "--format", "github"], "ok\nping 10.0.0.5\n");
+  assert.equal(r.out, "::error file=stdin,line=2,col=6,title=pasteproof scrub::IP (would be IP_1)\n");
+  const c = run(["check", "--format", "github"], "echo \u201Chi\u201D\n");
+  assert.match(c.out, /^::error file=stdin,line=1,col=6,title=pasteproof smart-quote::/);
+  assert.equal(run(["scrub", "--format", "xml"]).code, 2);
+});
+
+test("PASTEPROOF_DENY adds deny words from the environment", () => {
+  const r = spawnSync(process.execPath, [CLI, "scrub"], {
+    input: "hello acme-lab\n",
+    encoding: "utf8",
+    env: { ...process.env, XDG_CONFIG_HOME: EMPTY_CONFIG, PASTEPROOF_DENY: "acme-lab" },
+  });
+  assert.equal(r.stdout, "hello PRIVATE_1\n");
+});
+
 test("check --rules lists rules", () => {
   const r = run(["check", "--rules"]);
   assert.equal(r.code, 0);

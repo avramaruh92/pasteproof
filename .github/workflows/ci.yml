@@ -23,5 +23,5 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm test
-      - name: pasteproof scrubs its own repo clean
-        run: git ls-files -z | xargs -0 node dist/cli.js scrub --check
+      - name: pasteproof scrubs its own repo clean (runs this repo's action)
+        uses: ./

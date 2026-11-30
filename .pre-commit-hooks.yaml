@@ -1,0 +1,6 @@
+- id: pasteproof
+  name: pasteproof
+  description: Block IPs, hostnames, emails, home paths and URL tokens from being committed.
+  entry: pasteproof scrub --check
+  language: node
+  types: [text]

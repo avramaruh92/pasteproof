@@ -1,0 +1,34 @@
+name: pasteproof
+description: Fail the build when IPs, hostnames, emails, home paths or URL tokens land in your repo.
+author: Avram Aruh
+branding:
+  icon: shield
+  color: green
+
+inputs:
+  paths:
+    description: Space-separated git pathspecs to scan. Default is every tracked file.
+    default: "."
+  deny:
+    description: Comma-separated words to flag too (names, domains). Pass a secret to keep the list private.
+    default: ""
+  keep:
+    description: Comma-separated values to leave alone.
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - name: Install pasteproof
+      shell: bash
+      run: npm ci --prefix "$GITHUB_ACTION_PATH" --no-audit --no-fund --loglevel=error
+    - name: Scan tracked files
+      shell: bash
+      env:
+        PASTEPROOF_DENY: ${{ inputs.deny }}
+        PASTEPROOF_KEEP: ${{ inputs.keep }}
+        PASTEPROOF_PATHS: ${{ inputs.paths }}
+      run: |
+        set -o pipefail
+        read -r -a specs <<< "$PASTEPROOF_PATHS"
+        git ls-files -z -- "${specs[@]}" | xargs -0 -r node "$GITHUB_ACTION_PATH/dist/cli.js" scrub --check --format github
