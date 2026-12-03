@@ -117,14 +117,18 @@ function looksLikeCode(name, nextChar) {
         return true;
     const labels = name.split(".");
     const last = labels[labels.length - 1];
+    // Alices-MacBook-Pro.local is a machine, never code. pasteproof-ignore
+    if (LAN_TLDS.has(last.toLowerCase()))
+        return false;
     const rest = labels.slice(0, -1).join(".");
     if (/[A-Z]/.test(last) && /[a-z]/.test(rest + last))
         return true;
     if (labels.length === 2) {
         const first = labels[0];
-        if (/[a-z][A-Z]/.test(first))
+        // Identifiers cannot hold a hyphen, so My-MacBook.com is a host. pasteproof-ignore
+        if (/[a-z][A-Z]/.test(first) && !first.includes("-"))
             return true;
-        if (CODE_RECEIVERS.has(first) && !LAN_TLDS.has(last.toLowerCase()))
+        if (CODE_RECEIVERS.has(first))
             return true;
     }
     return false;

@@ -76,7 +76,7 @@ git ls-files -z | xargs -0 npx pasteproof scrub --check
 
 ```yaml
 - uses: actions/checkout@v5
-- uses: avramaruh92/pasteproof@v1.1.0
+- uses: avramaruh92/pasteproof@v1.1.1
   with:
     deny: ${{ secrets.PASTEPROOF_DENY }}   # optional: your names and domains, kept private
     paths: "."                             # optional: git pathspecs to scan
@@ -87,7 +87,7 @@ git ls-files -z | xargs -0 npx pasteproof scrub --check
 ```yaml
 repos:
   - repo: https://github.com/avramaruh92/pasteproof
-    rev: v1.1.0
+    rev: v1.1.1
     hooks:
       - id: pasteproof
 ```

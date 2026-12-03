@@ -103,6 +103,13 @@ test("FQDNs: real hosts still caught next to the code rules", () => {
   assert.equal(out("open https://wiki.acme-corp.info/x (internal)"), "open https://HOST_1/x (internal)");
 });
 
+test("FQDNs: camelCase machine names are hosts on LAN suffixes or with a hyphen", () => {
+  assert.equal(
+    out("Darwin Alices-MacBook-Pro.local 25.5.0 and myBox.lan and Bobs-MacBook.io"),
+    "Darwin HOST_1 25.5.0 and HOST_2 and HOST_3",
+  );
+});
+
 test("FQDNs inside URLs", () => {
   assert.equal(out("https://git.acme-corp.io/repo"), "https://HOST_1/repo");
 });

@@ -1,6 +1,6 @@
 {
   "name": "pasteproof",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Scrub IPs, hostnames and home paths before you paste. Catch smart quotes and hidden traps before you run. Run a command and copy its scrubbed output for an AI chat.",
   "license": "MIT",
   "author": "Avram Aruh",
