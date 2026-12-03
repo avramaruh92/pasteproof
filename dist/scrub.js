@@ -78,8 +78,56 @@ function wordRe(words) {
         return null;
     return new RegExp(`(?<![A-Za-z0-9_])(?:${list.join("|")})(?![A-Za-z0-9_])`, "gi");
 }
+// Documentation ranges (RFC 5737, RFC 3849): reserved for examples, they
+// can never point at a real machine, so they leak nothing.
+const DOC_IPV4_PREFIXES = ["192.0.2.", "198.51.100.", "203.0.113."];
 function isIPv4Kept(ip) {
-    return ip === "0.0.0.0" || ip.startsWith("127.") || ip.startsWith("255.");
+    return (ip === "0.0.0.0" ||
+        ip.startsWith("127.") ||
+        ip.startsWith("255.") ||
+        DOC_IPV4_PREFIXES.some((p) => ip.startsWith(p)));
+}
+/** 2001:db8::/32, the IPv6 documentation prefix. */
+function isIPv6Doc(ip) {
+    const groups = ip.toLowerCase().split(":");
+    return groups.length > 2 && /^0{0,3}2001$/.test(groups[0]) && /^0{0,2}db8$/.test(groups[1]);
+}
+// Receivers that start member access in code (cli.Info, req.app, self.dev).
+// A two-label name starting with one of these is code, not a host.
+const CODE_RECEIVERS = new Set([
+    "this", "self", "cls", "super", "ctx", "context", "req", "request", "res",
+    "response", "resp", "cli", "cmd", "command", "app", "cfg", "conf", "config",
+    "opts", "options", "args", "argv", "params", "props", "state", "check",
+    "checks", "console", "logger", "log", "logging", "os", "sys", "process",
+    "window", "document", "module", "exports", "err", "error", "event", "evt",
+    "msg", "result", "env", "settings", "flags", "util", "utils", "conn", "fs",
+    "json", "t", "e", "m", "r", "s", "x", "c", "p",
+]);
+// LAN suffixes are never code, so the receiver rule leaves them alone.
+const LAN_TLDS = new Set(["lan", "local", "home", "internal", "localdomain", "corp", "intranet", "private", "arpa"]);
+/**
+ * True when a dotted name that ends in a TLD is really code: a call
+ * (console.info(...)), a capitalized or upper-case member (check.Info,
+ * logging.INFO), a camelCase receiver (myApp.dev), or a common receiver
+ * name (req.app). Real hostnames are lowercase in practice and are not
+ * followed straight away by "(".
+ */
+function looksLikeCode(name, nextChar) {
+    if (nextChar === "(")
+        return true;
+    const labels = name.split(".");
+    const last = labels[labels.length - 1];
+    const rest = labels.slice(0, -1).join(".");
+    if (/[A-Z]/.test(last) && /[a-z]/.test(rest + last))
+        return true;
+    if (labels.length === 2) {
+        const first = labels[0];
+        if (/[a-z][A-Z]/.test(first))
+            return true;
+        if (CODE_RECEIVERS.has(first) && !LAN_TLDS.has(last.toLowerCase()))
+            return true;
+    }
+    return false;
 }
 function isIPv6(s) {
     if (!/\d/.test(s))
@@ -226,7 +274,7 @@ export class Scrubber {
         }
         for (const m of text.matchAll(IPV6_RE)) {
             const v = m[0];
-            if (v === "::" || v === "::1" || !isIPv6(v))
+            if (v === "::" || v === "::1" || !isIPv6(v) || isIPv6Doc(v))
                 continue;
             add(m.index, v, "IP", 5);
         }
@@ -272,6 +320,8 @@ export class Scrubber {
             if (labels < 3 && AMBIGUOUS_TLDS.has(tld))
                 continue;
             if (isKeptHost(name))
+                continue;
+            if (looksLikeCode(name, text.charAt(m.index + name.length)))
                 continue;
             add(m.index, name, "HOST", 7);
         }

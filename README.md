@@ -40,9 +40,9 @@ The same value always gets the same placeholder, so the text still reads right: 
 <!-- pasteproof-ignore-start -->
 | Placeholder | Replaces |
 | --- | --- |
-| `IP_n` | IPv4 and IPv6 addresses, private and public (keeps `127.0.0.1`, `0.0.0.0`, `::1`, netmasks) |
+| `IP_n` | IPv4 and IPv6 addresses, private and public (keeps `127.0.0.1`, `0.0.0.0`, `::1`, netmasks and the documentation ranges `192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24`, `2001:db8::/32`) |
 | `MAC_n` | MAC addresses |
-| `HOST_n` | FQDNs (`nas.home.lan`, `api.example.io`), and hostnames from shell prompts, `ssh user@host`, `hostname:` keys and ssh config, wherever they appear again |
+| `HOST_n` | FQDNs (`nas.home.lan`, `api.example.io`), and hostnames from shell prompts, `ssh user@host`, `hostname:` keys and ssh config, wherever they appear again (skips member access in code such as `cli.Info()` or `req.app`) |
 | `TAILNET_n` | Tailscale MagicDNS names (keeps the `.ts.net` suffix) |
 | `EMAIL_n` | Email addresses |
 | `USER_n` | Names in `/home/<name>`, `/Users/<name>`, `C:\Users\<name>` and prompts, wherever they appear again |
@@ -73,7 +73,7 @@ git ls-files -z | xargs -0 npx pasteproof scrub --check
 
 ```yaml
 - uses: actions/checkout@v5
-- uses: avramaruh92/pasteproof@v1.0.0
+- uses: avramaruh92/pasteproof@v1.0.1
   with:
     deny: ${{ secrets.PASTEPROOF_DENY }}   # optional: your names and domains, kept private
     paths: "."                             # optional: git pathspecs to scan
@@ -84,7 +84,7 @@ git ls-files -z | xargs -0 npx pasteproof scrub --check
 ```yaml
 repos:
   - repo: https://github.com/avramaruh92/pasteproof
-    rev: v1.0.0
+    rev: v1.0.1
     hooks:
       - id: pasteproof
 ```

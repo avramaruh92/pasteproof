@@ -7,7 +7,7 @@ const out = (text: string, opts = {}) => scrub(text, opts).text;
 
 test("IPv4: private and public, consistent placeholders", () => {
   assert.equal(
-    out("from 10.0.0.5 to 203.0.113.7, again 10.0.0.5"),
+    out("from 10.0.0.5 to 45.77.10.20, again 10.0.0.5"),
     "from IP_1 to IP_2, again IP_1",
   );
 });
@@ -27,8 +27,17 @@ test("IPv4: ignores version strings and out-of-range numbers", () => {
 });
 
 test("IPv6: full and compressed, but not :: or ::1", () => {
-  assert.equal(out("addr 2001:db8::1 and fe80::1%eth0 and ::1"), "addr IP_1 and IP_2%eth0 and ::1");
-  assert.equal(out("2001:0db8:0000:0000:0000:ff00:0042:8329"), "IP_1");
+  assert.equal(out("addr 2a01:4f8::1 and fe80::1%eth0 and ::1"), "addr IP_1 and IP_2%eth0 and ::1");
+  assert.equal(out("2a01:04f8:0000:0000:0000:ff00:0042:8329"), "IP_1");
+});
+
+test("documentation IPs (RFC 5737, RFC 3849) stay", () => {
+  const text = "192.0.2.1 198.51.100.7 203.0.113.250/24 2001:db8::1 2001:0db8:0:0:0:0:0:42";
+  assert.equal(out(text), text);
+});
+
+test("ranges next to the documentation ones are still scrubbed", () => {
+  assert.equal(out("192.0.3.1 198.51.101.7 203.0.114.1 2001:db9::1"), "IP_1 IP_2 IP_3 IP_4");
 });
 
 test("IPv6: leaves times and C++ scopes alone", () => {
@@ -74,6 +83,24 @@ test("FQDNs: leaves XML and SVG namespaces", () => {
 test("FQDNs: leaves Java-style package paths", () => {
   const text = "at com.acme.app.Main.run(Main.java:10)";
   assert.equal(out(text), text);
+});
+
+test("FQDNs: member access and calls in code are not hosts", () => {
+  const text = [
+    "cli.Info() and check.Info",
+    "console.info(\"x\") and logger.dev(msg)",
+    "logging.INFO and os.Dev and myApp.io",
+    "const a = req.app; self.dev = cfg.sh",
+  ].join("\n");
+  assert.equal(out(text), text);
+});
+
+test("FQDNs: real hosts still caught next to the code rules", () => {
+  assert.equal(
+    out("NAS.HOME.LAN and Server1.lan and router.lan and app.acme-corp.io and grafana.dev and cli.home"),
+    "HOST_1 and HOST_2 and HOST_3 and HOST_4 and HOST_5 and HOST_6",
+  );
+  assert.equal(out("open https://wiki.acme-corp.info/x (internal)"), "open https://HOST_1/x (internal)");
 });
 
 test("FQDNs inside URLs", () => {
