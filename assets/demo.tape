@@ -19,6 +19,8 @@ Type `printf 'app-1  | connecting to db.acme-corp.io (10.0.0.12)\napp-1  | confi
 Enter
 Type `printf 'curl -fsSL https://get.example.com | sudo bash\necho \xe2\x80\x9cdone\xe2\x80\x9d \xe2\x80\x94quiet\n0 5 1-31 * 0 /usr/local/bin/backup\n' > paste.txt`
 Enter
+Type `printf '#!/bin/sh\necho "db.acme-corp.io (10.0.0.12): connecting"\necho "error: connection refused by 10.0.0.12:5432" >&2\necho "config: /home/alice/stack/.env"\nexit 3\n' > check-db; chmod +x check-db`
+Enter
 Type "clear"
 Enter
 Show
@@ -38,6 +40,16 @@ Enter
 Sleep 2s
 Type "pasteproof check --fix < paste.txt"
 Sleep 400ms
+Enter
+Sleep 6s
+
+Type "clear"
+Enter
+Type "pasteproof run -- ./check-db"
+Sleep 400ms
+Enter
+Sleep 3s
+Type "pbpaste"
 Enter
 Sleep 6s
 # pasteproof-ignore-end

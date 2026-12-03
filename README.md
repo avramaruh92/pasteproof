@@ -1,11 +1,11 @@
 # pasteproof
 
-**Paste safely, both ways.** Scrub IPs, hostnames and home paths out of logs before you post them, and catch smart quotes and hidden traps in commands before you run them.
+**Paste safely, both ways.** Catch smart quotes and hidden traps in commands an AI chat gives you, then run them and paste the output back with IPs, hostnames and home paths already scrubbed.
 
 [![ci](https://github.com/avramaruh92/pasteproof/actions/workflows/ci.yml/badge.svg)](https://github.com/avramaruh92/pasteproof/actions/workflows/ci.yml)
 [![MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-![pasteproof scrubbing a log, then checking and fixing a pasted command](assets/demo.gif)
+![pasteproof scrubbing a log, checking and fixing a pasted command, then running a command and pasting its scrubbed output](assets/demo.gif)
 
 Runs locally. No network, no telemetry, no dependencies.
 
@@ -19,6 +19,9 @@ pbpaste | npx pasteproof scrub | pbcopy
 
 # Check a command from a chat or a blog before you run it
 pbpaste | npx pasteproof check --fix | pbcopy
+
+# Run it, and get the scrubbed output on the clipboard, ready to paste back
+npx pasteproof run -- docker compose ps
 ```
 
 On Linux use `xclip -o` / `xclip -i` (or `wl-paste` / `wl-copy`) instead of `pbpaste` / `pbcopy`. Needs Node 22.18 or newer.
@@ -73,7 +76,7 @@ git ls-files -z | xargs -0 npx pasteproof scrub --check
 
 ```yaml
 - uses: actions/checkout@v5
-- uses: avramaruh92/pasteproof@v1.0.1
+- uses: avramaruh92/pasteproof@v1.1.0
   with:
     deny: ${{ secrets.PASTEPROOF_DENY }}   # optional: your names and domains, kept private
     paths: "."                             # optional: git pathspecs to scan
@@ -84,7 +87,7 @@ git ls-files -z | xargs -0 npx pasteproof scrub --check
 ```yaml
 repos:
   - repo: https://github.com/avramaruh92/pasteproof
-    rev: v1.0.1
+    rev: v1.1.0
     hooks:
       - id: pasteproof
 ```
@@ -122,18 +125,49 @@ stdin:3:1 warning cron-day-or: cron runs when day-of-month (1-31) OR day-of-week
 
 With `--fix`, the fixed text goes to stdout and whatever is left goes to stderr. Exit code 1 means hazards remain.
 
+## run: output going back
+
+You run what the chat suggested, then paste the result back. `run` does that in one step: it runs the command, shows the output live, scrubs it with the same engine and deny list as `scrub`, and puts a ready-to-paste block on your clipboard.
+
+<!-- pasteproof-ignore-start -->
+````text
+$ npx pasteproof run -- systemctl status caddy
+pasteproof: copied via pbcopy: 14 lines, exit 3, replaced 4 values
+
+# on the clipboard:
+```console
+$ systemctl status caddy
+x caddy.service - Caddy
+     Active: failed (Result: exit-code)
+   ...
+Dec 03 09:12:01 HOST_1 caddy[812]: dial tcp IP_1:443: connect: connection refused
+```
+Exit code: 3
+````
+<!-- pasteproof-ignore-end -->
+
+- **Works over SSH.** On the server there is no clipboard to fill, so `run` sends the block to your own machine's clipboard through the terminal (OSC 52). Ghostty, iTerm2 (turn on "Applications in terminal may access clipboard"), kitty, WezTerm and Windows Terminal support it; macOS Terminal does not, so use `--print` there. In tmux, set `allow-passthrough on`.
+- **No shell by default.** Arguments reach the program as you typed them. For pipes and globs, opt in and quote the whole command: `pasteproof run --shell -- 'journalctl -u caddy -n 50 | grep -i error'`.
+- **Long output is cut** to 300 lines: the first 100 and the last 200, where errors usually are, with a note saying how many lines were cut. `--max-lines <n>` changes it, `0` keeps everything.
+- **Scripts keep working.** `run` exits with the command's own exit code (127 if it is not found, 128+n if a signal stopped it). Ctrl-C stops the command and still copies what it printed.
+- **stdout and stderr** are merged in the order they arrived, like your terminal shows them; `--no-stderr` leaves stderr out of the block. Colours and progress-bar redraws are stripped.
+- `--print` writes the block to stdout instead of the clipboard, and with no clipboard at all `run` prints it. `--map` lists the placeholders on stderr, as in `scrub`.
+
+The command runs with its output going to a pipe, not your terminal, so tools that check for a terminal may print less: no colours, no progress bars, sometimes a plainer format. That is usually what you want in a chat. If a tool needs a terminal, use its own flag (such as `--no-pager` or `--color=never`) or pipe it into `pasteproof scrub` instead.
+
 ## As a library
 
 <!-- pasteproof-ignore-start -->
 ```ts
-import { scrub, check, fix } from "pasteproof";
+import { scrub, check, fix, formatBlock } from "pasteproof";
 
 scrub("ping 10.0.0.5").text; // "ping IP_1"
 check("echo \u201Chi\u201D").map((f) => f.rule); // ["smart-quote", "smart-quote"]
+formatBlock({ command: "uptime", output: "up 3 days", exitCode: 0 }); // the block run copies
 ```
 <!-- pasteproof-ignore-end -->
 
-The engine has no Node dependencies, so it runs in the browser too.
+The engine has no Node dependencies, so it runs in the browser too (`run` itself is CLI only).
 
 ## Versions
 
